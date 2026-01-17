@@ -95,6 +95,30 @@
             android:backgroundTint="@color/dark_green"
             android:layout_marginTop="8dp"/>
 
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Excursions"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:layout_marginTop="24dp"
+            android:textColor="@color/black"/>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/excursionRecyclerView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:nestedScrollingEnabled="false"/>
+
+        <Button
+            android:id="@+id/btnAddExcursion"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Add Excursion"
+            android:backgroundTint="@color/sage"
+            android:layout_marginTop="8dp"/>
+
         <Button
             android:id="@+id/btnDeleteVacation"
             android:layout_width="match_parent"
