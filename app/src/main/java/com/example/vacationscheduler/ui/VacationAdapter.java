@@ -1,5 +1,6 @@
 package com.example.vacationscheduler.ui;
 
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -40,9 +41,7 @@ public class VacationAdapter extends RecyclerView.Adapter<VacationAdapter.Vacati
         holder.hotel.setText(current.getHotel());
 
         holder.itemView.setOnClickListener(v -> {
-            if (listener != null) {
-                listener.onVacationClick(current);
-            }
+            if (listener != null) listener.onVacationClick(current);
         });
     }
 

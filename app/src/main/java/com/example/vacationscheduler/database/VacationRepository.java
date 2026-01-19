@@ -1,14 +1,11 @@
 package com.example.vacationscheduler.database;
 
 import android.app.Application;
-
 import androidx.lifecycle.LiveData;
-
 import com.example.vacationscheduler.dao.ExcursionDAO;
 import com.example.vacationscheduler.dao.VacationDAO;
 import com.example.vacationscheduler.entities.Excursion;
 import com.example.vacationscheduler.entities.Vacation;
-
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -44,15 +41,11 @@ public class VacationRepository {
     }
 
     public void delete(Vacation vacation) {
-        databaseExecutor.execute(() -> {
-            int count = excursionDAO.getExcursionCountForVacation(vacation.getVacationID());
-            if (count == 0) {
-                vacationDAO.delete(vacation);
-            }
-        });
+        databaseExecutor.execute(() -> vacationDAO.delete(vacation));
     }
 
     public boolean canDeleteVacation(int vacationID) {
+
         return excursionDAO.getExcursionCountForVacation(vacationID) == 0;
     }
 
@@ -66,5 +59,9 @@ public class VacationRepository {
 
     public void delete(Excursion excursion) {
         databaseExecutor.execute(() -> excursionDAO.delete(excursion));
+    }
+
+    public LiveData<Vacation> getVacationById(int id) {
+        return null;
     }
 }

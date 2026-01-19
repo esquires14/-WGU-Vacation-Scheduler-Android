@@ -6,6 +6,7 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.widget.Button;
 import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
@@ -13,9 +14,9 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-import android.provider.Settings;
-
 import com.example.vacationscheduler.R;
+import com.example.vacationscheduler.dao.VacationDAO;
+import com.example.vacationscheduler.database.VacationDatabase;
 import com.example.vacationscheduler.entities.Vacation;
 import com.google.android.material.textfield.TextInputEditText;
 import java.text.ParseException;
@@ -23,24 +24,26 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class VacationDetailsActivity extends AppCompatActivity {
 
     private TextInputEditText editTitle, editHotel, editStartDate, editEndDate;
-    private Button btnSave, btnDelete, btnSetStartAlert, btnSetEndAlert, btnShare;
+    private Button btnSave, btnDelete, btnSetStartAlert, btnSetEndAlert, btnShare, btnAddExcursion;
+    private RecyclerView excursionRecyclerView;
+    private ExcursionAdapter excursionAdapter;
     private VacationViewModel viewModel;
     private int vacationID = -1;
     private SimpleDateFormat dateFormat = new SimpleDateFormat("MM/dd/yyyy", Locale.US);
-
-    private RecyclerView excursionRecyclerView;
-    private ExcursionAdapter excursionAdapter;
-    private Button btnAddExcursion;
+    private ExecutorService executorService = Executors.newSingleThreadExecutor();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_vacation_details);
 
+        // Initialize views
         editTitle = findViewById(R.id.editVacationTitle);
         editHotel = findViewById(R.id.editHotel);
         editStartDate = findViewById(R.id.editStartDate);
@@ -50,28 +53,13 @@ public class VacationDetailsActivity extends AppCompatActivity {
         btnSetStartAlert = findViewById(R.id.btnSetStartAlert);
         btnSetEndAlert = findViewById(R.id.btnSetEndAlert);
         btnShare = findViewById(R.id.btnShareVacation);
+        btnAddExcursion = findViewById(R.id.btnAddExcursion);
+        excursionRecyclerView = findViewById(R.id.excursionRecyclerView);
 
-
+        // Set up ViewModel
         viewModel = new ViewModelProvider(this).get(VacationViewModel.class);
 
-
-        vacationID = getIntent().getIntExtra("VACATION_ID", -1);
-
-
-        editStartDate.setOnClickListener(v -> showDatePicker(editStartDate));
-        editEndDate.setOnClickListener(v -> showDatePicker(editEndDate));
-
-
-        btnSave.setOnClickListener(v -> saveVacation());
-        btnDelete.setOnClickListener(v -> deleteVacation());
-        btnSetStartAlert.setOnClickListener(v -> setAlert(editStartDate.getText().toString(), true));
-        btnSetEndAlert.setOnClickListener(v -> setAlert(editEndDate.getText().toString(), false));
-        btnShare.setOnClickListener(v -> shareVacation());
-
-        excursionRecyclerView = findViewById(R.id.excursionRecyclerView);
-        btnAddExcursion = findViewById(R.id.btnAddExcursion);
-
-
+        // Set up excursion RecyclerView
         excursionRecyclerView.setLayoutManager(new LinearLayoutManager(this));
         excursionAdapter = new ExcursionAdapter(excursion -> {
             Intent intent = new Intent(VacationDetailsActivity.this, ExcursionDetailsActivity.class);
@@ -81,6 +69,29 @@ public class VacationDetailsActivity extends AppCompatActivity {
         });
         excursionRecyclerView.setAdapter(excursionAdapter);
 
+        // Get vacation ID if editing
+        vacationID = getIntent().getIntExtra("VACATION_ID", -1);
+
+        // Load vacation data if editing
+        if (vacationID != -1) {
+            loadVacationData();
+
+            // Load excursions for this vacation
+            viewModel.getExcursionsForVacation(vacationID).observe(this, excursions -> {
+                excursionAdapter.setExcursions(excursions);
+            });
+        }
+
+        // Set up date pickers
+        editStartDate.setOnClickListener(v -> showDatePicker(editStartDate));
+        editEndDate.setOnClickListener(v -> showDatePicker(editEndDate));
+
+        // Set up button listeners
+        btnSave.setOnClickListener(v -> saveVacation());
+        btnDelete.setOnClickListener(v -> deleteVacation());
+        btnSetStartAlert.setOnClickListener(v -> setAlert(editStartDate.getText().toString(), true));
+        btnSetEndAlert.setOnClickListener(v -> setAlert(editEndDate.getText().toString(), false));
+        btnShare.setOnClickListener(v -> shareVacation());
         btnAddExcursion.setOnClickListener(v -> {
             if (vacationID != -1) {
                 Intent intent = new Intent(VacationDetailsActivity.this, ExcursionDetailsActivity.class);
@@ -90,12 +101,23 @@ public class VacationDetailsActivity extends AppCompatActivity {
                 Toast.makeText(this, "Please save vacation first", Toast.LENGTH_SHORT).show();
             }
         });
+    }
 
-        if (vacationID != -1) {
-            viewModel.getExcursionsForVacation(vacationID).observe(this, excursions -> {
-                excursionAdapter.setExcursions(excursions);
+    private void loadVacationData() {
+        executorService.execute(() -> {
+            VacationDatabase db = VacationDatabase.getDatabase(getApplicationContext());
+            VacationDAO dao = db.vacationDAO();
+            Vacation vacation = dao.getVacationById(vacationID);
+
+            runOnUiThread(() -> {
+                if (vacation != null) {
+                    editTitle.setText(vacation.getTitle());
+                    editHotel.setText(vacation.getHotel());
+                    editStartDate.setText(vacation.getStartDate());
+                    editEndDate.setText(vacation.getEndDate());
+                }
             });
-        }
+        });
     }
 
     private void showDatePicker(TextInputEditText editText) {
@@ -119,7 +141,7 @@ public class VacationDetailsActivity extends AppCompatActivity {
         String startDate = editStartDate.getText().toString().trim();
         String endDate = editEndDate.getText().toString().trim();
 
-
+        // Validate inputs
         if (title.isEmpty() || hotel.isEmpty() || startDate.isEmpty() || endDate.isEmpty()) {
             Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show();
             return;
@@ -144,6 +166,7 @@ public class VacationDetailsActivity extends AppCompatActivity {
             return;
         }
 
+
         if (vacationID == -1) {
             Vacation vacation = new Vacation(title, hotel, startDate, endDate);
             viewModel.insert(vacation);
@@ -156,7 +179,6 @@ public class VacationDetailsActivity extends AppCompatActivity {
         }
         finish();
     }
-
 
     private boolean isValidDate(String date) {
         try {
@@ -197,6 +219,7 @@ public class VacationDetailsActivity extends AppCompatActivity {
                 .show();
     }
 
+
     private void setAlert(String dateString, boolean isStart) {
         if (dateString.isEmpty()) {
             Toast.makeText(this, "Please set a date first", Toast.LENGTH_SHORT).show();
@@ -205,10 +228,8 @@ public class VacationDetailsActivity extends AppCompatActivity {
 
         AlarmManager alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
 
-
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
             if (!alarmManager.canScheduleExactAlarms()) {
-
                 Intent intent = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM);
                 startActivity(intent);
                 Toast.makeText(this, "Please grant permission to schedule alarms", Toast.LENGTH_LONG).show();
@@ -223,6 +244,7 @@ public class VacationDetailsActivity extends AppCompatActivity {
             calendar.set(Calendar.HOUR_OF_DAY, 8);
             calendar.set(Calendar.MINUTE, 0);
             calendar.set(Calendar.SECOND, 0);
+
             Intent intent = new Intent(this, VacationAlertReceiver.class);
             intent.putExtra("TITLE", editTitle.getText().toString());
             intent.putExtra("IS_START", isStart);
@@ -236,19 +258,13 @@ public class VacationDetailsActivity extends AppCompatActivity {
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
             );
 
-
             alarmManager.setExact(AlarmManager.RTC_WAKEUP, calendar.getTimeInMillis(), pendingIntent);
-            String alertType = isStart ? "start" : "end";
-            Toast.makeText(this, "Alert set for " + alertType + " date", Toast.LENGTH_SHORT).show();
-
+            Toast.makeText(this, "Alert set for " + (isStart ? "start" : "end") + " date", Toast.LENGTH_SHORT).show();
         } catch (ParseException e) {
-            Toast.makeText(this, "Error setting alert due to invalid date", Toast.LENGTH_SHORT).show();
-        } catch (Exception e) {
-
             Toast.makeText(this, "Error setting alert", Toast.LENGTH_SHORT).show();
-            e.printStackTrace();
         }
     }
+
 
     private void shareVacation() {
         String title = editTitle.getText().toString();
@@ -268,5 +284,11 @@ public class VacationDetailsActivity extends AppCompatActivity {
 
         Intent shareIntent = Intent.createChooser(sendIntent, "Share Vacation Details");
         startActivity(shareIntent);
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        executorService.shutdown();
     }
 }

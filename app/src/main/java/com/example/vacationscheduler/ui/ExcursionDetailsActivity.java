@@ -6,6 +6,7 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.widget.Button;
 import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
@@ -13,6 +14,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import com.example.vacationscheduler.R;
 import com.example.vacationscheduler.dao.VacationDAO;
+import com.example.vacationscheduler.dao.ExcursionDAO;
 import com.example.vacationscheduler.database.VacationDatabase;
 import com.example.vacationscheduler.entities.Excursion;
 import com.example.vacationscheduler.entities.Vacation;
@@ -41,7 +43,7 @@ public class ExcursionDetailsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_excursion_details);
 
-
+        // Initialize views
         editTitle = findViewById(R.id.editExcursionTitle);
         editDate = findViewById(R.id.editExcursionDate);
         btnSave = findViewById(R.id.btnSaveExcursion);
@@ -61,8 +63,13 @@ public class ExcursionDetailsActivity extends AppCompatActivity {
             return;
         }
 
+
         loadVacationData();
 
+
+        if (excursionID != -1) {
+            loadExcursionData();
+        }
 
         editDate.setOnClickListener(v -> showDatePicker());
 
@@ -76,7 +83,27 @@ public class ExcursionDetailsActivity extends AppCompatActivity {
         executorService.execute(() -> {
             VacationDatabase db = VacationDatabase.getDatabase(getApplicationContext());
             VacationDAO dao = db.vacationDAO();
-            currentVacation = dao.getVacationById(vacationID);
+            Vacation vacation = dao.getVacationById(vacationID);
+
+            runOnUiThread(() -> {
+                currentVacation = vacation;
+            });
+        });
+    }
+
+
+    private void loadExcursionData() {
+        executorService.execute(() -> {
+            VacationDatabase db = VacationDatabase.getDatabase(getApplicationContext());
+            ExcursionDAO dao = db.excursionDAO();
+            Excursion excursion = dao.getExcursionById(excursionID);
+
+            runOnUiThread(() -> {
+                if (excursion != null) {
+                    editTitle.setText(excursion.getTitle());
+                    editDate.setText(excursion.getDate());
+                }
+            });
         });
     }
 
@@ -99,12 +126,11 @@ public class ExcursionDetailsActivity extends AppCompatActivity {
         String title = editTitle.getText().toString().trim();
         String date = editDate.getText().toString().trim();
 
-
+        // Validate inputs
         if (title.isEmpty() || date.isEmpty()) {
             Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show();
             return;
         }
-
 
         if (!isValidDate(date)) {
             Toast.makeText(this, "Invalid date format. Use MM/dd/yyyy", Toast.LENGTH_SHORT).show();
@@ -118,7 +144,6 @@ public class ExcursionDetailsActivity extends AppCompatActivity {
                     Toast.LENGTH_LONG).show();
             return;
         }
-
 
         if (excursionID == -1) {
             Excursion excursion = new Excursion(title, date, vacationID);
@@ -144,9 +169,8 @@ public class ExcursionDetailsActivity extends AppCompatActivity {
         }
     }
 
-
     private boolean isDateInVacationRange(String excursionDate) {
-        if (currentVacation == null) return false;
+        if (currentVacation == null) return true;
 
         try {
             Date exDate = dateFormat.parse(excursionDate);
@@ -180,7 +204,6 @@ public class ExcursionDetailsActivity extends AppCompatActivity {
                 .show();
     }
 
-
     private void setExcursionAlert() {
         String dateString = editDate.getText().toString();
         String title = editTitle.getText().toString();
@@ -190,28 +213,48 @@ public class ExcursionDetailsActivity extends AppCompatActivity {
             return;
         }
 
+        AlarmManager alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+            if (!alarmManager.canScheduleExactAlarms()) {
+                Intent intent = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM);
+                startActivity(intent);
+                Toast.makeText(this, "Please grant permission to schedule alarms", Toast.LENGTH_LONG).show();
+                return;
+            }
+        }
+
         try {
             Date date = dateFormat.parse(dateString);
             Calendar calendar = Calendar.getInstance();
             calendar.setTime(date);
             calendar.set(Calendar.HOUR_OF_DAY, 8);
             calendar.set(Calendar.MINUTE, 0);
+            calendar.set(Calendar.SECOND, 0);
 
-            AlarmManager alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
             Intent intent = new Intent(this, ExcursionAlertReceiver.class);
             intent.putExtra("TITLE", title);
 
+            int requestCode = excursionID != -1 ? excursionID + 10000 : (int) System.currentTimeMillis();
+
             PendingIntent pendingIntent = PendingIntent.getBroadcast(
                     this,
-                    excursionID != -1 ? excursionID + 10000 : (int) System.currentTimeMillis(),
+                    requestCode,
                     intent,
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
             );
 
             alarmManager.setExact(AlarmManager.RTC_WAKEUP, calendar.getTimeInMillis(), pendingIntent);
-            Toast.makeText(this, "Alert set for excursion date", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Alert set for excursion: " + title, Toast.LENGTH_SHORT).show();
+
         } catch (ParseException e) {
-            Toast.makeText(this, "Error setting alert", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Error setting alert due to invalid date format", Toast.LENGTH_SHORT).show();
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        executorService.shutdown();
     }
 }

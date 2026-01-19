@@ -24,6 +24,9 @@ public class VacationViewModel extends AndroidViewModel {
     public LiveData<List<Vacation>> getAllVacations() {
         return allVacations;
     }
+    public LiveData<Vacation> getVacationById(int id) {
+        return repository.getVacationById(id);
+    }
 
     public void insert(Vacation vacation) {
         repository.insert(vacation);

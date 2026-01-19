@@ -28,7 +28,6 @@ public class VacationListActivity extends AppCompatActivity {
             intent.putExtra("VACATION_ID", vacation.getVacationID());
             startActivity(intent);
         });
-
         recyclerView.setAdapter(adapter);
 
 

@@ -4,11 +4,15 @@ import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 import androidx.room.ForeignKey;
 
-@Entity(tableName = "excursions",
-        foreignKeys = @ForeignKey(entity = Vacation.class,
+@Entity(
+        tableName = "excursions",
+        foreignKeys = @ForeignKey(
+                entity = Vacation.class,
                 parentColumns = "vacationID",
                 childColumns = "vacationID",
-                onDelete = ForeignKey.RESTRICT))
+                onDelete = ForeignKey.RESTRICT
+        )
+)
 public class Excursion {
     @PrimaryKey(autoGenerate = true)
     private int excursionID;
@@ -22,16 +26,37 @@ public class Excursion {
         this.vacationID = vacationID;
     }
 
-    // Getters and Setters
-    public int getExcursionID() { return excursionID; }
-    public void setExcursionID(int excursionID) { this.excursionID = excursionID; }
+    // Getters
+    public int getExcursionID() {
+        return excursionID;
+    }
 
-    public String getTitle() { return title; }
-    public void setTitle(String title) { this.title = title; }
+    public String getTitle() {
+        return title;
+    }
 
-    public String getDate() { return date; }
-    public void setDate(String date) { this.date = date; }
+    public String getDate() {
+        return date;
+    }
 
-    public int getVacationID() { return vacationID; }
-    public void setVacationID(int vacationID) { this.vacationID = vacationID; }
+    public int getVacationID() {
+        return vacationID;
+    }
+
+    // Setters
+    public void setExcursionID(int excursionID) {
+        this.excursionID = excursionID;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public void setDate(String date) {
+        this.date = date;
+    }
+
+    public void setVacationID(int vacationID) {
+        this.vacationID = vacationID;
+    }
 }

@@ -6,9 +6,7 @@ import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.Query;
 import androidx.room.Update;
-
 import com.example.vacationscheduler.entities.Excursion;
-
 import java.util.List;
 
 @Dao
@@ -27,4 +25,7 @@ public interface ExcursionDAO {
 
     @Query("SELECT COUNT(*) FROM excursions WHERE vacationID = :vacationID")
     int getExcursionCountForVacation(int vacationID);
+
+    @Query("SELECT * FROM excursions WHERE excursionID = :id")
+    Excursion getExcursionById(int id);
 }
