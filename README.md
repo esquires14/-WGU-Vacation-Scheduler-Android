@@ -1,28 +1,178 @@
-<strong> **DO NOT DISTRIBUTE OR PUBLICLY POST SOLUTIONS TO THESE LABS. MAKE ALL FORKS OF THIS REPOSITORY WITH SOLUTION CODE PRIVATE. PLEASE REFER TO THE STUDENT CODE OF CONDUCT AND ETHICAL EXPECTATIONS FOR COLLEGE OF INFORMATION TECHNOLOGY STUDENTS FOR SPECIFICS. ** </strong>
+# Vacation Scheduler
 
-# WESTERN GOVERNORS UNIVERSITY 
-## D308 – MOBILE APPLICATION DEVELOPMENT (ANDROID)
-Welcome to Mobile Application Development (Android)! This is an opportunity for students to create page layouts with clean navigation, design mobile application infrastructure and user interfaces, develop secure database-backed mobile applications in an object-oriented language, document solutions for application requirements with storyboards and emulators, articulate challenges in the development process, and describe alternatives methods in overcoming mobile application development problems. 
+## Application Purpose
+The Vacation Scheduler is an Android mobile application designed to help users plan and organize their vacations. Users can create multiple vacation plans, add excursions to each vacation, set alerts for important dates, and share their vacation details with others.
 
-FOR SPECIFIC TASK INSTRUCTIONS AND REQUIREMENTS FOR THIS ASSESSMENT, PLEASE REFER TO THE COURSE PAGE.
-## BASIC INSTRUCTIONS
-For this assessment, you have an opportunity to test your competency as a mobile application developer. Your understanding of mobile application structure and design will help you to develop applications to meet customer requirements. This task will allow you to demonstrate your ability to apply the skills learned in the course.
+## Features
+- Create, view, edit, and delete vacations
+- Add vacation details including title, hotel, start date, and end date
+- Add multiple excursions to each vacation
+- Set date-based alerts for vacation start/end dates and excursion dates
+- Share vacation details via SMS, email, or other sharing options
+- Input validation for dates and data integrity
+- Prevents deletion of vacations with associated excursions
 
-## SUPPLEMENTAL RESOURCES 
-1.	How to clone a project to Android Studio using Git?
+## Android Version
+- **Minimum SDK**: API 26 (Android 8.0 Oreo)
+- **Target SDK**: API 34 (Android 14)
+- **Compiled SDK**: API 34
 
-> Ensure that Android Studio and Git are installed on your system.  New Project, Get from VCS button or the File/New/Project from Version Control. This will open a window  with a prompt to clone the project. Save it in a safe location for the directory and press clone. IntelliJ will prompt you for your credentials. Enter in your WGU Credentials and the project will be cloned onto your local machine.
+## How to Use the Application
 
-2. How to create a branch and start Development?
+### Getting Started
+1. Launch the app - you'll see the home screen
+2. Tap **"View My Vacations"** to access your vacation list
 
-- GitLab method
-> Press the '+' button located near your branch name. In the dropdown list, press the 'New branch' button. This will allow you to create a name for your branch. Once the branch has been named, you can select 'Create Branch' to push the branch to your repository.
+### Managing Vacations
 
-- Android Studio method
-> In Android Studio, Go to the 'Git' button on the top toolbar. Select the new branch option and create a name for the branch. Make sure checkout branch is selected and press create. You can now add a commit message and push the new branch to the local repo.
+#### Creating a Vacation
+1. On the Vacation List screen, tap the **+**  button
+2. Enter vacation details:
+    - **Title**: Name of your vacation (e.g., "Bermuda Trip")
+    - **Hotel**: Where you're staying
+    - **Start Date**: Click the field to open date picker
+    - **End Date**: Click the field to open date picker
+3. Tap **"Save Vacation"**
 
-## SUPPORT
-If you need additional support, please navigate to the course page and reach out to your course instructor.
-## FUTURE USE
-Take this opportunity to create or add to a simple resume portfolio to highlight and showcase your work for future use in career search, experience, and education!
+**Validation Rules:**
+- All fields are required
+- Dates must be in MM/DD/YYYY format
+- End date must be after start date
 
+#### Viewing/Editing a Vacation
+1. From the Vacation List, tap any vacation card
+2. Modify any fields as needed
+3. Tap **"Save Vacation"** to update
+
+#### Setting Vacation Alerts
+1. Open a vacation's details
+2. Tap **"Set Start Date Alert"** or **"Set End Date Alert"**
+3. Grant alarm permission if prompted (Android 12+)
+4. You'll receive a notification on the specified date at 8:00 AM
+
+#### Sharing a Vacation
+1. Open a vacation's details
+2. Tap **"Share Vacation"**
+3. Choose how to share (SMS, Email, etc.)
+4. The vacation details will be pre-populated in your sharing method
+
+#### Deleting a Vacation
+1. Open a vacation's details
+2. Tap **"Delete Vacation"**
+3. Confirm deletion
+    - **Note**: You cannot delete a vacation if it has excursions attached
+
+### Managing Excursions
+
+#### Adding an Excursion
+1. Open a vacation's details
+2. Tap **"Add Excursion"**
+3. Enter excursion details:
+    - **Title**: Name of the activity (e.g., "Snorkeling")
+    - **Date**: Click the field to open date picker
+4. Tap **"Save Excursion"**
+
+**Validation Rules:**
+- All fields are required
+- Date must be in MM/DD/YYYY format
+- Excursion date must be between vacation start and end dates
+
+#### Viewing/Editing an Excursion
+1. From a vacation's details, scroll to the Excursions section
+2. Tap any excursion card
+3. Modify fields as needed
+4. Tap **"Save Excursion"** to update
+
+#### Setting Excursion Alerts
+1. Open an excursion's details
+2. Tap **"Set Excursion Alert"**
+3. Grant alarm permission if prompted
+4. You'll receive a notification on the excursion date at 8:00 AM
+
+#### Deleting an Excursion
+1. Open an excursion's details
+2. Tap **"Delete Excursion"**
+3. Confirm deletion
+
+## Rubric Compliance
+
+### B1: Vacation CRUD Operations
+- **Location**: VacationListActivity, VacationDetailsActivity
+- **Features**: Add unlimited vacations, edit, delete with validation
+
+### B2: Vacation Details
+- **Location**: VacationDetailsActivity
+- **Fields**: Title, Hotel, Start Date, End Date
+
+### B3: Vacation Features
+- **B3a**: Detailed view in VacationDetailsActivity
+- **B3b**: Edit/delete in VacationDetailsActivity
+- **B3c**: Date format validation (MM/DD/YYYY)
+- **B3d**: End date after start date validation
+- **B3e**: Start/end date alerts via VacationAlertReceiver
+- **B3f**: Share functionality using Intent.ACTION_SEND
+- **B3g**: Excursion list displayed in RecyclerView
+- **B3h**: Add/update/delete excursions
+
+### B4: Excursion Details
+- **Location**: ExcursionDetailsActivity
+- **Fields**: Title, Date
+
+### B5: Excursion Features
+- **B5a**: Detailed view in ExcursionDetailsActivity
+- **B5b**: Edit/delete in ExcursionDetailsActivity
+- **B5c**: Date format validation (MM/DD/YYYY)
+- **B5d**: Excursion date alert via ExcursionAlertReceiver
+- **B5e**: Date within vacation range validation
+
+## Technical Architecture
+
+### Database (Room)
+- **Entities**: Vacation, Excursion
+- **DAOs**: VacationDAO, ExcursionDAO
+- **Database**: VacationDatabase (SQLite via Room)
+- **Foreign Key**: Excursion.vacationID references Vacation.vacationID with RESTRICT on delete
+
+### Activities
+- MainActivity - Home screen
+- VacationListActivity - List of all vacations
+- VacationDetailsActivity - Vacation CRUD and excursion list
+- ExcursionDetailsActivity - Excursion CRUD
+
+### Adapters
+- VacationAdapter - RecyclerView adapter for vacation list
+- ExcursionAdapter - RecyclerView adapter for excursion list
+
+### Broadcast Receivers
+- VacationAlertReceiver - Handles vacation date notifications
+- ExcursionAlertReceiver - Handles excursion date notifications
+
+## Installation
+
+### From Source
+1. Clone the repository
+2. Open in Android Studio
+3. Sync Gradle files
+4. Run on emulator or physical device (API 26+)
+
+### From APK
+1. Locate `app-release.apk` in the releases
+2. Install on Android device (enable "Install from Unknown Sources" if needed)
+3. Launch the app
+
+## Git Repository
+[Your GitLab repository URL here]
+
+## Developer Information
+- **Course**: D308 - Mobile Application Development (Android)
+- **Institution**: Western Governors University
+- **Development Environment**: Android Studio
+- **Language**: Java
+- **Build System**: Gradle
+- **Student ID**: 011962689
+
+## Version History
+- **v1.0** - Initial release with full vacation and excursion management
+
+## License
+Educational project for WGU - D308 Course
