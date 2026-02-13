@@ -1,178 +1,226 @@
-# Vacation Scheduler
+Vacation Scheduler - Android Mobile Application
+A comprehensive Android app for planning and organizing vacations with integrated excursion management, date alerts, and sharing capabilities.
+🎓 Academic Context
+Completed as part of D308 - Mobile Application Development (Android) coursework at Western Governors University (2025/2026)
+📱 Features
+Vacation Management
 
-## Application Purpose
-The Vacation Scheduler is an Android mobile application designed to help users plan and organize their vacations. Users can create multiple vacation plans, add excursions to each vacation, set alerts for important dates, and share their vacation details with others.
+✈️ Create unlimited vacation plans with detailed information
+📝 Edit and update existing vacation details
+🗑️ Delete vacations (with protection against deleting vacations with excursions)
+📅 Date validation ensures logical date ranges
+🔔 Smart alerts for vacation start and end dates
+📤 Share vacation plans via SMS, email, or other apps
 
-## Features
-- Create, view, edit, and delete vacations
-- Add vacation details including title, hotel, start date, and end date
-- Add multiple excursions to each vacation
-- Set date-based alerts for vacation start/end dates and excursion dates
-- Share vacation details via SMS, email, or other sharing options
-- Input validation for dates and data integrity
-- Prevents deletion of vacations with associated excursions
+Excursion Planning
 
-## Android Version
-- **Minimum SDK**: API 26 (Android 8.0 Oreo)
-- **Target SDK**: API 34 (Android 14)
-- **Compiled SDK**: API 34
+🎯 Add multiple excursions to each vacation
+⏰ Set individual alerts for each activity
+✅ Date range validation ensures excursions fall within vacation dates
+📋 Full CRUD operations for all excursions
 
-## How to Use the Application
+User Experience
 
-### Getting Started
-1. Launch the app - you'll see the home screen
-2. Tap **"View My Vacations"** to access your vacation list
+🎨 Clean, intuitive Material Design interface
+🔒 Data persistence using Room Database
+⚡ Real-time validation and error handling
+📱 Responsive RecyclerView lists for smooth scrolling
 
-### Managing Vacations
+🛠️ Technical Specifications
+Platform:
 
-#### Creating a Vacation
-1. On the Vacation List screen, tap the **+**  button
-2. Enter vacation details:
-    - **Title**: Name of your vacation (e.g., "Bermuda Trip")
-    - **Hotel**: Where you're staying
-    - **Start Date**: Click the field to open date picker
-    - **End Date**: Click the field to open date picker
-3. Tap **"Save Vacation"**
+Minimum SDK: API 26 (Android 8.0 Oreo)
+Target SDK: API 34 (Android 14)
+Language: Java
+Architecture: MVVM with Room Database
 
-**Validation Rules:**
-- All fields are required
-- Dates must be in MM/DD/YYYY format
-- End date must be after start date
+Key Technologies:
 
-#### Viewing/Editing a Vacation
-1. From the Vacation List, tap any vacation card
-2. Modify any fields as needed
-3. Tap **"Save Vacation"** to update
+Room Database - SQLite abstraction for data persistence
+RecyclerView - Efficient list displays
+AlarmManager - Scheduled notifications
+Material Design - Modern UI components
+Intent System - Sharing functionality
 
-#### Setting Vacation Alerts
-1. Open a vacation's details
-2. Tap **"Set Start Date Alert"** or **"Set End Date Alert"**
-3. Grant alarm permission if prompted (Android 12+)
-4. You'll receive a notification on the specified date at 8:00 AM
+🏗️ Architecture
+Database Schema (Room)
+java@Entity: Vacation
+  - vacationID (Primary Key, Auto-generated)
+  - title
+  - hotel
+  - startDate
+  - endDate
 
-#### Sharing a Vacation
-1. Open a vacation's details
-2. Tap **"Share Vacation"**
-3. Choose how to share (SMS, Email, etc.)
-4. The vacation details will be pre-populated in your sharing method
+@Entity: Excursion
+  - excursionID (Primary Key, Auto-generated)
+  - vacationID (Foreign Key with RESTRICT)
+  - title
+  - date
+Key Components
+Activities:
 
-#### Deleting a Vacation
-1. Open a vacation's details
-2. Tap **"Delete Vacation"**
-3. Confirm deletion
-    - **Note**: You cannot delete a vacation if it has excursions attached
+MainActivity - Landing page
+VacationListActivity - Displays all vacations
+VacationDetailsActivity - Vacation CRUD + excursion list
+ExcursionDetailsActivity - Excursion CRUD
 
-### Managing Excursions
+Data Access:
 
-#### Adding an Excursion
-1. Open a vacation's details
-2. Tap **"Add Excursion"**
-3. Enter excursion details:
-    - **Title**: Name of the activity (e.g., "Snorkeling")
-    - **Date**: Click the field to open date picker
-4. Tap **"Save Excursion"**
+VacationDAO - Database operations for vacations
+ExcursionDAO - Database operations for excursions
+VacationDatabase - Room database instance
 
-**Validation Rules:**
-- All fields are required
-- Date must be in MM/DD/YYYY format
-- Excursion date must be between vacation start and end dates
+UI Adapters:
 
-#### Viewing/Editing an Excursion
-1. From a vacation's details, scroll to the Excursions section
-2. Tap any excursion card
-3. Modify fields as needed
-4. Tap **"Save Excursion"** to update
+VacationAdapter - RecyclerView for vacation list
+ExcursionAdapter - RecyclerView for excursion list
 
-#### Setting Excursion Alerts
-1. Open an excursion's details
-2. Tap **"Set Excursion Alert"**
-3. Grant alarm permission if prompted
-4. You'll receive a notification on the excursion date at 8:00 AM
+Notifications:
 
-#### Deleting an Excursion
-1. Open an excursion's details
-2. Tap **"Delete Excursion"**
-3. Confirm deletion
+VacationAlertReceiver - BroadcastReceiver for vacation alerts
+ExcursionAlertReceiver - BroadcastReceiver for excursion alerts
 
-## Rubric Compliance
+📋 Prerequisites
 
-### B1: Vacation CRUD Operations
-- **Location**: VacationListActivity, VacationDetailsActivity
-- **Features**: Add unlimited vacations, edit, delete with validation
+Android Studio (latest version recommended)
+Android device or emulator running API 26+
+Java JDK 8 or higher
 
-### B2: Vacation Details
-- **Location**: VacationDetailsActivity
-- **Fields**: Title, Hotel, Start Date, End Date
+🚀 Installation
+Option 1: Build from Source
 
-### B3: Vacation Features
-- **B3a**: Detailed view in VacationDetailsActivity
-- **B3b**: Edit/delete in VacationDetailsActivity
-- **B3c**: Date format validation (MM/DD/YYYY)
-- **B3d**: End date after start date validation
-- **B3e**: Start/end date alerts via VacationAlertReceiver
-- **B3f**: Share functionality using Intent.ACTION_SEND
-- **B3g**: Excursion list displayed in RecyclerView
-- **B3h**: Add/update/delete excursions
+Clone the repository
 
-### B4: Excursion Details
-- **Location**: ExcursionDetailsActivity
-- **Fields**: Title, Date
+bashgit clone https://github.com/esquires14/WGU-Vacation-Scheduler-Android.git
+cd WGU-Vacation-Scheduler-Android
 
-### B5: Excursion Features
-- **B5a**: Detailed view in ExcursionDetailsActivity
-- **B5b**: Edit/delete in ExcursionDetailsActivity
-- **B5c**: Date format validation (MM/DD/YYYY)
-- **B5d**: Excursion date alert via ExcursionAlertReceiver
-- **B5e**: Date within vacation range validation
+Open in Android Studio
 
-## Technical Architecture
+File → Open → Select project directory
+Wait for Gradle sync to complete
 
-### Database (Room)
-- **Entities**: Vacation, Excursion
-- **DAOs**: VacationDAO, ExcursionDAO
-- **Database**: VacationDatabase (SQLite via Room)
-- **Foreign Key**: Excursion.vacationID references Vacation.vacationID with RESTRICT on delete
 
-### Activities
-- MainActivity - Home screen
-- VacationListActivity - List of all vacations
-- VacationDetailsActivity - Vacation CRUD and excursion list
-- ExcursionDetailsActivity - Excursion CRUD
+Run the app
 
-### Adapters
-- VacationAdapter - RecyclerView adapter for vacation list
-- ExcursionAdapter - RecyclerView adapter for excursion list
+Connect Android device or start emulator
+Click Run (▶️) button
+Select deployment target
 
-### Broadcast Receivers
-- VacationAlertReceiver - Handles vacation date notifications
-- ExcursionAlertReceiver - Handles excursion date notifications
 
-## Installation
 
-### From Source
-1. Clone the repository
-2. Open in Android Studio
-3. Sync Gradle files
-4. Run on emulator or physical device (API 26+)
+Option 2: Install APK
 
-### From APK
-1. Locate `app-release.apk` in the releases
-2. Install on Android device (enable "Install from Unknown Sources" if needed)
-3. Launch the app
+Download app-release.apk from Releases
+Enable "Install from Unknown Sources" on Android device
+Install and launch the app
 
-## Git Repository
-[Your GitLab repository URL here]
+📖 User Guide
+Creating Your First Vacation
 
-## Developer Information
-- **Course**: D308 - Mobile Application Development (Android)
-- **Institution**: Western Governors University
-- **Development Environment**: Android Studio
-- **Language**: Java
-- **Build System**: Gradle
-- **Student ID**: 011962689
+Launch app and tap "View My Vacations"
+Tap the + button
+Fill in details:
 
-## Version History
-- **v1.0** - Initial release with full vacation and excursion management
+Title: "Summer in Bermuda"
+Hotel: "Coral Beach Resort"
+Start Date: 07/15/2026 (MM/DD/YYYY)
+End Date: 07/22/2026
 
-## License
-Educational project for WGU - D308 Course
+
+Tap "Save Vacation"
+
+Adding Excursions
+
+Open a vacation from the list
+Scroll to Excursions section
+Tap "Add Excursion"
+Enter details:
+
+Title: "Snorkeling at Horseshoe Bay"
+Date: 07/17/2026 (must be within vacation dates)
+
+
+Tap "Save Excursion"
+
+Setting Alerts
+For Vacations:
+
+Open vacation details
+Tap "Set Start Date Alert" or "Set End Date Alert"
+Grant notification permission if prompted
+Alert fires at 8:00 AM on the specified date
+
+For Excursions:
+
+Open excursion details
+Tap "Set Excursion Alert"
+Notification fires at 8:00 AM on excursion date
+
+Sharing Vacation Plans
+
+Open vacation details
+Tap "Share Vacation"
+Choose sharing method (SMS, Email, etc.)
+Vacation details are auto-populated
+
+✅ Validation Rules
+Vacations
+
+✔️ All fields required
+✔️ Dates must be MM/DD/YYYY format
+✔️ End date must be after start date
+✔️ Cannot delete vacation with attached excursions
+
+Excursions
+
+✔️ All fields required
+✔️ Date must be MM/DD/YYYY format
+✔️ Date must fall between vacation start and end dates
+
+🎯 Key Learning Outcomes
+
+Built complete CRUD operations with Room Database
+Implemented complex foreign key relationships with cascade rules
+Created notification system using AlarmManager and BroadcastReceivers
+Developed RecyclerView adapters with click listeners
+Integrated Android sharing via Intent system
+Applied input validation and error handling
+Followed Material Design principles
+
+📸 Screenshots
+(Add screenshots of your application here)
+
+Home screen
+Vacation list
+Vacation details with excursions
+Add/edit forms
+Date picker
+Notification example
+
+🔧 Build Configuration
+gradleandroid {
+    compileSdk 34
+    defaultConfig {
+        minSdk 26
+        targetSdk 34
+    }
+}
+
+dependencies {
+    // Room Database
+    implementation "androidx.room:room-runtime:2.5.2"
+    annotationProcessor "androidx.room:room-compiler:2.5.2"
+    
+    // Material Design
+    implementation 'com.google.android.material:material:1.9.0'
+    
+    // RecyclerView
+    implementation 'androidx.recyclerview:recyclerview:1.3.1'
+}
+📝 License
+This project was completed as academic coursework. Please refer to your institution's academic integrity policy before using this code.
+👤 Author
+Emily Squires
+
+GitHub: @esquires14
+LinkedIn: emily-squires-swe
